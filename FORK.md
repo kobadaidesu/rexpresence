@@ -23,7 +23,7 @@ herdrのロゴ（`https://raw.githubusercontent.com/herdrdev/herdr/master/assets
 | `always` | herdrを使っていないときも、常に右下にバッジを出す |
 | `logo-always` | herdrを使っていないときも、常に大きい画像をherdrのロゴにする |
 
-画像は `-herdr-logo URL` で替えられる。背景を抜いた羊を `kobadaidesu/rex-assets` に置いてある: `herdr-sheep-light.png`（ダークテーマ向けの明るい羊）、`herdr-sheep-dark.png`（ライトテーマ向けの濃い羊）。
+画像は `-herdr-logo URL` で替えられる。背景を抜いた羊を `kobadaidesu/rex-assets` に置いてある: `herdr-sheep-light.png`（ダークテーマ向けの明るい羊）、`herdr-sheep-dark.png`（ライトテーマ向けの濃い羊）。herdr.devのサイトには、クリーム色の背景で角が丸い色違い（`https://herdr.dev/live/icons/herdr.png`、160×160）もある。
 | `off` | 出さない |
 
 切り替えるときは、使うオプションを全部付けて `install` し直す（自動起動の設定が作り直され、監視プロセスも再起動する）。
@@ -46,7 +46,7 @@ rexpresence install -project=auto -herdr-icon=logo
 | 動いているバイナリ | `~/.local/bin/rexpresence` |
 | 1つ前のバイナリ | `~/.local/bin/rexpresence.previous`（更新スクリプトが作る） |
 | 作者の配布版v0.7.2 | `~/.local/bin/rexpresence.v0.7.2-orig` |
-| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=logo-always -herdr-logo=…/herdr-sheep-light.png`） |
+| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=logo-always -herdr-logo=https://herdr.dev/live/icons/herdr.png`） |
 | Rexのパレットのメニュー | `~/.config/rex/init.lua` の `require("rexpresence")` と `~/.config/rex/rexpresence.lua` |
 | ロゴ | `https://raw.githubusercontent.com/kobadaidesu/rex-assets/main/rex-shell-icon.png`（`rexpresence card get logo`） |
 
