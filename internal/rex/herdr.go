@@ -11,17 +11,19 @@ import (
 // HerdrLogo is Herdr's own logo, published in its repository.
 const HerdrLogo = "https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png"
 
-// HerdrIcon says how to show Herdr's logo while a Herdr pane is focused:
-// "badge" over the corner of the usual logo, "logo" in its place, or "off".
+// HerdrIcon says how to show Herdr's logo: "badge" over the corner of the
+// usual logo or "logo" in its place while a Herdr pane is focused, "always"
+// as a badge whatever is focused, or "off".
 var HerdrIcon = "badge"
 
-// herdrImages returns the image and badge to publish for a focused Herdr pane.
-func herdrImages() (image, badge, badgeText string) {
-	switch HerdrIcon {
-	case "logo":
-		return HerdrLogo, "", ""
-	case "badge":
+// herdrImages returns the image and badge to publish, given whether a Herdr
+// pane is focused.
+func herdrImages(inHerdr bool) (image, badge, badgeText string) {
+	switch {
+	case HerdrIcon == "always", HerdrIcon == "badge" && inHerdr:
 		return "", HerdrLogo, "herdr"
+	case HerdrIcon == "logo" && inHerdr:
+		return HerdrLogo, "", ""
 	}
 	return "", "", ""
 }

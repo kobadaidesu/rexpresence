@@ -46,7 +46,7 @@ const helpText = `{rexpresence} - show your Rex activity on Discord
   -server HOST          Rex server label or address (same as rex -S)
   -project NAME|auto    Public project alias shown on Discord; auto names it
                         after the focused terminal's Git project
-  -herdr-icon MODE      Herdr's logo in a Herdr pane: badge (default), logo, or off
+  -herdr-icon MODE      Herdr's logo: badge (default) or logo in a Herdr pane, always, or off
   -logo URL|KEY         Presence image: HTTPS URL or Discord art asset key
   -client-id ID         Override the Discord Application ID
 `

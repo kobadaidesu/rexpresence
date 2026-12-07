@@ -320,9 +320,8 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 			local := server == ""
 			key := block
 			herdrTab := ""
-			image, badge, badgeText := "", "", ""
+			image, badge, badgeText := herdrImages(local && details == "herdr")
 			if local && details == "herdr" {
-				image, badge, badgeText = herdrImages()
 				// Herdr runs its panes under its own server, so ask it what its focused pane holds.
 				if pane, agentPID, ok := herdrFocus(ctx); ok {
 					cwd, pid, key, herdrTab = pane.Cwd, agentPID, block+"/"+pane.ID, pane.Tab

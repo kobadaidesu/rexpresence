@@ -29,3 +29,27 @@ func TestPresenceClockKeepsTimeAcrossChanges(t *testing.T) {
 		t.Fatalf("start after a long gap = %d, want %d", got, later.Unix())
 	}
 }
+
+func TestHerdrImages(t *testing.T) {
+	defer func(old string) { HerdrIcon = old }(HerdrIcon)
+	cases := []struct {
+		mode         string
+		inHerdr      bool
+		image, badge string
+	}{
+		{"badge", true, "", HerdrLogo},
+		{"badge", false, "", ""},
+		{"logo", true, HerdrLogo, ""},
+		{"logo", false, "", ""},
+		{"always", true, "", HerdrLogo},
+		{"always", false, "", HerdrLogo},
+		{"off", true, "", ""},
+	}
+	for _, c := range cases {
+		HerdrIcon = c.mode
+		image, badge, _ := herdrImages(c.inHerdr)
+		if image != c.image || badge != c.badge {
+			t.Errorf("%s in herdr=%v: image %q badge %q", c.mode, c.inHerdr, image, badge)
+		}
+	}
+}

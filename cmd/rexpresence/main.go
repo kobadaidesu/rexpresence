@@ -164,7 +164,7 @@ func main() {
 	server := flag.String("server", "", "Rex server label or address (same as rex -S)")
 	session := flag.String("session", "", "pin a Rex session by name or ID (default on a local Mac: follow the selected session)")
 	project := flag.String("project", "", "optional public project alias shown on Discord, or auto to use the focused terminal's Git project")
-	herdrIcon := flag.String("herdr-icon", "badge", "Herdr's logo while a Herdr pane is focused: badge, logo, or off")
+	herdrIcon := flag.String("herdr-icon", "badge", "Herdr's logo: badge or logo while a Herdr pane is focused, always as a badge, or off")
 	daemon := flag.Bool("d", false, "run the watcher in the background")
 	flag.CommandLine.Parse(args)
 	id, err := strconv.ParseUint(*clientID, 10, 64)
@@ -181,10 +181,10 @@ func main() {
 		os.Exit(2)
 	}
 	switch *herdrIcon {
-	case "badge", "logo", "off":
+	case "badge", "logo", "always", "off":
 		rex.HerdrIcon = *herdrIcon
 	default:
-		fmt.Fprintln(os.Stderr, "-herdr-icon must be badge, logo, or off.")
+		fmt.Fprintln(os.Stderr, "-herdr-icon must be badge, logo, always, or off.")
 		os.Exit(2)
 	}
 	if command == "install" && *daemon {
