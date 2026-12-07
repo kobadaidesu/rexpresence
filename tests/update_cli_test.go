@@ -11,6 +11,9 @@ import (
 
 func TestVersionAndUpdateCLI(t *testing.T) {
 	dir := t.TempDir()
+	// update restarts running watchers, which it finds under HOME. Keep it away
+	// from the real ones, or the Homebrew case below stops them.
+	t.Setenv("HOME", t.TempDir())
 	name := "rexpresence"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
