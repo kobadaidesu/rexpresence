@@ -22,7 +22,13 @@ herdrのペインにいる間は、herdrのロゴ（`https://raw.githubuserconte
 | `logo` | 大きい画像ごとherdrのロゴに差し替える |
 | `off` | 出さない |
 
-切り替えるときは `~/Library/LaunchAgents/com.rexpresence.agent.plist` の引数に `-herdr-icon=logo` などを足して、`launchctl bootout gui/$(id -u)/com.rexpresence.agent && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.rexpresence.agent.plist`。
+切り替えるときは、使うオプションを全部付けて `install` し直す（自動起動の設定が作り直され、監視プロセスも再起動する）。
+
+```sh
+rexpresence install -project=auto -herdr-icon=logo
+```
+
+設定ファイル（`~/Library/LaunchAgents/com.rexpresence.agent.plist`）を直接書き換えない。先頭の `<!-- Managed by rexpresence. -->` が消えると、`status` も `install` も「unrelated LaunchAgent」と言って動かなくなる。そうなったら、このコメントを先頭（XML宣言の次の行）に戻してから `install` し直す。
 
 ペインやタブを切り替えても経過時間はリセットしない。表示が1分以上消えたとき（Rexを閉じたときなど）と、rexpresence自体が再起動したときだけ0からになる。
 
@@ -36,7 +42,7 @@ herdrのペインにいる間は、herdrのロゴ（`https://raw.githubuserconte
 | 動いているバイナリ | `~/.local/bin/rexpresence` |
 | 1つ前のバイナリ | `~/.local/bin/rexpresence.previous`（更新スクリプトが作る） |
 | 作者の配布版v0.7.2 | `~/.local/bin/rexpresence.v0.7.2-orig` |
-| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto`） |
+| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=logo`） |
 | Rexのパレットのメニュー | `~/.config/rex/init.lua` の `require("rexpresence")` と `~/.config/rex/rexpresence.lua` |
 | ロゴ | `https://raw.githubusercontent.com/kobadaidesu/rex-assets/main/rex-shell-icon.png`（`rexpresence card get logo`） |
 
