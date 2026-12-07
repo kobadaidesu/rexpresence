@@ -1,0 +1,72 @@
+# このforkについて
+
+[Luqueee/rexpresence](https://github.com/Luqueee/rexpresence) のfork。改造は `auto-project` ブランチにだけ入れ、`main` は作者のものと同じに保つ。
+
+## 改造の内容
+
+`-project auto` を付けて起動すると、Discordの1行目にプロジェクト名が付く（例: `Claude Code · my-app`）。
+
+| 状況 | 表示されるもの |
+|---|---|
+| 普通のRexのペイン | 作業フォルダのgitルートのフォルダ名。gitでなければフォルダ名。ホームと `/` は出さない |
+| ホームなどgitでない場所で起動したエージェント（Claude Code、Codexなど） | エージェントが動かしているシェルとコマンドの作業フォルダのうち、一番新しいもののgitプロジェクト。30分間覚えておく |
+| herdrのペイン | herdrのフォーカス中のタブ名。番号のままのタブなら、上と同じ方法でプロジェクト名 |
+
+あわせて、Claude Code、Codex、Gemini CLI、opencode、herdrの表示名を追加した（元は「Terminal」）。
+
+コードは `internal/rex/agentproject.go`（推測）、`internal/rex/herdr.go`（herdrへの問い合わせ）、`internal/rex/rex.go`（組み込み）にある。
+
+## このMacでの配置
+
+| もの | 場所 |
+|---|---|
+| ソース | `~/.local/src/rexpresence`（`origin` = fork、`upstream` = 作者） |
+| 動いているバイナリ | `~/.local/bin/rexpresence` |
+| 1つ前のバイナリ | `~/.local/bin/rexpresence.previous`（更新スクリプトが作る） |
+| 作者の配布版v0.7.2 | `~/.local/bin/rexpresence.v0.7.2-orig` |
+| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto`） |
+| Rexのパレットのメニュー | `~/.config/rex/init.lua` の `require("rexpresence")` と `~/.config/rex/rexpresence.lua` |
+| ロゴ | `https://raw.githubusercontent.com/kobadaidesu/rex-assets/main/rex-shell-icon.png`（`rexpresence card get logo`） |
+
+## 作者の更新を取り込む
+
+```sh
+cd ~/.local/src/rexpresence
+scripts/update-fork.sh
+```
+
+スクリプトがやること:
+
+1. `upstream` を取得して、`auto-project` を `upstream/main` の上にrebaseする
+2. テストを実行する（`TMPDIR` を短いパスにする。macOSのUNIXソケットのパスは約104バイトまでで、元の `TMPDIR` だとDiscordのテストが失敗する）
+3. ビルドして `~/.local/bin/rexpresence` を入れ替える（前のものは `.previous` に残す）
+4. ログイン時の自動起動を再起動して、`rexpresence status` を表示する
+5. `auto-project` をforkにforce pushする（`--force-with-lease`）
+
+入れ替えずにテストとビルドだけしたいときは `scripts/update-fork.sh --no-install`。
+
+### rebaseが衝突したとき
+
+衝突しやすいのは `internal/rex/rex.go` の `process` と `Watch` の中の `refresh`。作者の変更を活かしたうえで、次の3点が残るように直す。
+
+- `process` が名前、作業フォルダ、ホーム、pidを返す
+- `refresh` の中で、herdrなら `herdrFocus`、それ以外は `projectName` を呼び、gitでなければ `memory.recall(... commandProject(...))` を呼ぶ
+- `label` にエージェントの表示名がある
+
+直したら `git add` して `git rebase --continue`、それからスクリプトをもう一度実行する。
+
+## やってはいけないこと
+
+- `rexpresence update`（`upgrade`）は実行しない。作者の配布版で上書きされて、改造が消える。
+- `brew install luqueee/tap/rexpresence` で入れ直さない。同じ理由。
+
+## 戻し方
+
+- 1つ前に戻す: `cp ~/.local/bin/rexpresence.previous ~/.local/bin/rexpresence && launchctl kickstart -k gui/$(id -u)/com.rexpresence.agent`
+- 作者の配布版に戻す: `.v0.7.2-orig` を同じように戻して、`rexpresence install`（`-project` なし）を実行し直す。
+
+## 動作がおかしいとき
+
+- `rexpresence status` で `Watcher: not running` なら `launchctl kickstart gui/$(id -u)/com.rexpresence.agent`。自動起動は失敗で終わったときだけ再起動し、正常終了では再起動しない。
+- 表示の中身は `rexpresence card preview line1` の `Top line` で確認できる。
+- Discordで「?」アイコンの「Rex」だけが出るときは、rexpresenceが止まっていて、Discordが起動中のRexを自分で検出している。
