@@ -65,6 +65,16 @@ func label(name string) string {
 		return "Emacs"
 	case "helix", "hx":
 		return "Helix"
+	case "claude":
+		return "Claude Code"
+	case "codex":
+		return "Codex"
+	case "gemini":
+		return "Gemini CLI"
+	case "opencode":
+		return "opencode"
+	case "herdr":
+		return "herdr"
 	default:
 		return "Terminal"
 	}
@@ -147,24 +157,25 @@ func (c cli) inspect(ctx context.Context, server, session string) (sessionSnapsh
 }
 
 // process returns the label of the block's foreground program, its working
-// directory, and the home directory of the machine that runs it.
-func (c cli) process(ctx context.Context, server, session, block string) (name, cwd, home string) {
+// directory, the home directory of the machine that runs it, and its pid.
+func (c cli) process(ctx context.Context, server, session, block string) (name, cwd, home string, pid int) {
 	cmd := c.command(ctx, server, "block", "call", "-s", session, "-b", block, "process")
 	out, err := cmd.Output()
 	if err != nil {
-		return "Terminal", "", ""
+		return "Terminal", "", "", 0
 	}
 	var p struct {
 		Foreground *struct {
+			PID  int    `json:"pid"`
 			Name string `json:"name"`
 			Cwd  string `json:"cwd"`
 		} `json:"foreground"`
 		Home string `json:"home"`
 	}
 	if json.Unmarshal(out, &p) != nil || p.Foreground == nil {
-		return "Terminal", "", ""
+		return "Terminal", "", "", 0
 	}
-	return label(p.Foreground.Name), p.Foreground.Cwd, p.Home
+	return label(p.Foreground.Name), p.Foreground.Cwd, p.Home, p.Foreground.PID
 }
 
 // AutoProject is the -project value that names the project after the focused
@@ -264,6 +275,7 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 		}()
 	}
 	var current *presence.Activity
+	var memory projectMemory
 	queued := true
 	block := ""
 	refresh := func() error {
@@ -295,10 +307,15 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 		reportSession(name)
 		block = snapshot.focused()
 		if block != "" {
-			details, cwd, home := c.process(ctx, server, snapshot.ID, block)
+			details, cwd, home, pid := c.process(ctx, server, snapshot.ID, block)
 			name := project
 			if project == AutoProject {
-				name = ProjectName(ctx, cwd, home, server == "")
+				local := server == ""
+				name = ProjectName(ctx, cwd, home, local)
+				if name == "" && local && pid > 0 {
+					// Agents started outside a project still run their commands in one.
+					name = memory.recall(block, pid, commandProject(ctx, pid, home), time.Now())
+				}
 			}
 			started := time.Now().Unix()
 			if current != nil && current.Details == details {
