@@ -8,12 +8,15 @@ import (
 	"time"
 )
 
-// HerdrLogo is Herdr's own logo, published in its repository.
-const HerdrLogo = "https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png"
+// DefaultHerdrLogo is Herdr's own logo, published in its repository.
+const DefaultHerdrLogo = "https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png"
+
+// HerdrLogo is the image used for Herdr.
+var HerdrLogo = DefaultHerdrLogo
 
 // HerdrIcon says how to show Herdr's logo: "badge" over the corner of the
-// usual logo or "logo" in its place while a Herdr pane is focused, "always"
-// as a badge whatever is focused, or "off".
+// usual logo or "logo" in its place while a Herdr pane is focused, or
+// whatever is focused with "always" (as a badge) and "logo-always", or "off".
 var HerdrIcon = "badge"
 
 // herdrImages returns the image and badge to publish, given whether a Herdr
@@ -22,7 +25,7 @@ func herdrImages(inHerdr bool) (image, badge, badgeText string) {
 	switch {
 	case HerdrIcon == "always", HerdrIcon == "badge" && inHerdr:
 		return "", HerdrLogo, "herdr"
-	case HerdrIcon == "logo" && inHerdr:
+	case HerdrIcon == "logo-always", HerdrIcon == "logo" && inHerdr:
 		return HerdrLogo, "", ""
 	}
 	return "", "", ""

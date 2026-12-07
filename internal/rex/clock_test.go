@@ -43,6 +43,8 @@ func TestHerdrImages(t *testing.T) {
 		{"logo", false, "", ""},
 		{"always", true, "", HerdrLogo},
 		{"always", false, "", HerdrLogo},
+		{"logo-always", true, HerdrLogo, ""},
+		{"logo-always", false, HerdrLogo, ""},
 		{"off", true, "", ""},
 	}
 	for _, c := range cases {
