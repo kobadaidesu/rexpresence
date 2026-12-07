@@ -14,12 +14,13 @@
 
 あわせて、Claude Code、Codex、Gemini CLI、opencode、herdrの表示名を追加した（元は「Terminal」）。
 
-herdrのペインにいる間は、herdrのロゴ（`https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png`）も出す。起動オプション `-herdr-icon` で出し方を選ぶ。
+herdrのロゴ（`https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png`）も出す。起動オプション `-herdr-icon` で出し方を選ぶ。
 
 | 値 | 出し方 |
 |---|---|
 | `badge`（デフォルト） | Rexのロゴの右下に小さいバッジとして出す。マウスを乗せると「herdr」 |
 | `logo` | 大きい画像ごとherdrのロゴに差し替える |
+| `always` | herdrを使っていないときも、常に右下にバッジを出す |
 | `off` | 出さない |
 
 切り替えるときは、使うオプションを全部付けて `install` し直す（自動起動の設定が作り直され、監視プロセスも再起動する）。
@@ -42,7 +43,7 @@ rexpresence install -project=auto -herdr-icon=logo
 | 動いているバイナリ | `~/.local/bin/rexpresence` |
 | 1つ前のバイナリ | `~/.local/bin/rexpresence.previous`（更新スクリプトが作る） |
 | 作者の配布版v0.7.2 | `~/.local/bin/rexpresence.v0.7.2-orig` |
-| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=badge`） |
+| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=always`） |
 | Rexのパレットのメニュー | `~/.config/rex/init.lua` の `require("rexpresence")` と `~/.config/rex/rexpresence.lua` |
 | ロゴ | `https://raw.githubusercontent.com/kobadaidesu/rex-assets/main/rex-shell-icon.png`（`rexpresence card get logo`） |
 
