@@ -163,7 +163,7 @@ func main() {
 	logo := flag.String("logo", "https://www.superlogical.com/rex-icon.png", "presence image: public HTTPS URL or Discord art asset key")
 	server := flag.String("server", "", "Rex server label or address (same as rex -S)")
 	session := flag.String("session", "", "pin a Rex session by name or ID (default on a local Mac: follow the selected session)")
-	project := flag.String("project", "", "optional public project alias shown on Discord")
+	project := flag.String("project", "", "optional public project alias shown on Discord, or auto to use the focused terminal's Git project")
 	daemon := flag.Bool("d", false, "run the watcher in the background")
 	flag.CommandLine.Parse(args)
 	id, err := strconv.ParseUint(*clientID, 10, 64)

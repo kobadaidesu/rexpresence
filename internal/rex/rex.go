@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 	"time"
+	"unicode"
 
 	"rexpresence/internal/presence"
 )
@@ -145,21 +146,57 @@ func (c cli) inspect(ctx context.Context, server, session string) (sessionSnapsh
 	return s, nil
 }
 
-func (c cli) process(ctx context.Context, server, session, block string) string {
+// process returns the label of the block's foreground program, its working
+// directory, and the home directory of the machine that runs it.
+func (c cli) process(ctx context.Context, server, session, block string) (name, cwd, home string) {
 	cmd := c.command(ctx, server, "block", "call", "-s", session, "-b", block, "process")
 	out, err := cmd.Output()
 	if err != nil {
-		return "Terminal"
+		return "Terminal", "", ""
 	}
 	var p struct {
 		Foreground *struct {
 			Name string `json:"name"`
+			Cwd  string `json:"cwd"`
 		} `json:"foreground"`
+		Home string `json:"home"`
 	}
 	if json.Unmarshal(out, &p) != nil || p.Foreground == nil {
-		return "Terminal"
+		return "Terminal", "", ""
 	}
-	return label(p.Foreground.Name)
+	return label(p.Foreground.Name), p.Foreground.Cwd, p.Home
+}
+
+// AutoProject is the -project value that names the project after the focused
+// terminal's working directory instead of a fixed alias.
+const AutoProject = "auto"
+
+// ProjectName names the project that holds dir: the top level of its Git
+// repository, or else the directory itself. It returns "" for the home
+// directory, the filesystem root, or an empty dir, so those share nothing.
+// With local false, dir is on another machine and Git is not consulted.
+func ProjectName(ctx context.Context, dir, home string, local bool) string {
+	if dir == "" {
+		return ""
+	}
+	root := filepath.Clean(dir)
+	if local {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
+		if out, err := exec.CommandContext(ctx, "git", "-C", root, "rev-parse", "--show-toplevel").Output(); err == nil {
+			if top := strings.TrimSpace(string(out)); top != "" {
+				root = filepath.Clean(top)
+			}
+		}
+	}
+	if root == string(filepath.Separator) || (home != "" && root == filepath.Clean(home)) {
+		return ""
+	}
+	name := filepath.Base(root)
+	if len(name) > 64 || strings.IndexFunc(name, unicode.IsControl) >= 0 {
+		return ""
+	}
+	return name
 }
 
 func focusedSession(ctx context.Context) string {
@@ -258,15 +295,19 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 		reportSession(name)
 		block = snapshot.focused()
 		if block != "" {
-			details := c.process(ctx, server, snapshot.ID, block)
+			details, cwd, home := c.process(ctx, server, snapshot.ID, block)
+			name := project
+			if project == AutoProject {
+				name = ProjectName(ctx, cwd, home, server == "")
+			}
 			started := time.Now().Unix()
 			if current != nil && current.Details == details {
-				if current.SessionID == snapshot.ID && current.Group == snapshot.Label {
+				if current.SessionID == snapshot.ID && current.Group == snapshot.Label && current.Project == name {
 					return nil
 				}
 				started = current.Started
 			}
-			current = &presence.Activity{Details: details, Group: snapshot.Label, SessionID: snapshot.ID, Project: project, Started: started}
+			current = &presence.Activity{Details: details, Group: snapshot.Label, SessionID: snapshot.ID, Project: name, Started: started}
 		} else {
 			if current == nil {
 				return nil
