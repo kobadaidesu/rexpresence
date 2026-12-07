@@ -8,6 +8,24 @@ import (
 	"time"
 )
 
+// HerdrLogo is Herdr's own logo, published in its repository.
+const HerdrLogo = "https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png"
+
+// HerdrIcon says how to show Herdr's logo while a Herdr pane is focused:
+// "badge" over the corner of the usual logo, "logo" in its place, or "off".
+var HerdrIcon = "badge"
+
+// herdrImages returns the image and badge to publish for a focused Herdr pane.
+func herdrImages() (image, badge, badgeText string) {
+	switch HerdrIcon {
+	case "logo":
+		return HerdrLogo, "", ""
+	case "badge":
+		return "", HerdrLogo, "herdr"
+	}
+	return "", "", ""
+}
+
 // herdrPane is the focused pane of a local Herdr session, as its snapshot
 // reports it.
 type herdrPane struct {

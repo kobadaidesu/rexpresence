@@ -32,6 +32,8 @@ type timestamps struct {
 
 type activityAssets struct {
 	LargeImage string `json:"large_image"`
+	SmallImage string `json:"small_image,omitempty"`
+	SmallText  string `json:"small_text,omitempty"`
 }
 
 type activityPayload struct {
@@ -175,8 +177,15 @@ func Render(p *presence.Activity, logo string) *activityPayload {
 	if card.Logo != "{default}" {
 		logo = card.Logo
 	}
+	if p.Image != "" {
+		logo = p.Image
+	}
 	if logo != "" {
 		activity.Assets = &activityAssets{LargeImage: logo}
+		if p.Badge != "" {
+			activity.Assets.SmallImage = p.Badge
+			activity.Assets.SmallText = limitLine(p.BadgeText)
+		}
 	}
 	if card.Timer {
 		activity.Timestamps = &timestamps{Start: p.Started}

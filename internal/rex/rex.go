@@ -320,7 +320,9 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 			local := server == ""
 			key := block
 			herdrTab := ""
+			image, badge, badgeText := "", "", ""
 			if local && details == "herdr" {
+				image, badge, badgeText = herdrImages()
 				// Herdr runs its panes under its own server, so ask it what its focused pane holds.
 				if pane, agentPID, ok := herdrFocus(ctx); ok {
 					cwd, pid, key, herdrTab = pane.Cwd, agentPID, block+"/"+pane.ID, pane.Tab
@@ -348,11 +350,12 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 				}
 			}
 			started := clock.shown(time.Now())
-			if current != nil && current.Details == details && current.SessionID == snapshot.ID &&
-				current.Group == snapshot.Label && current.Project == name && current.Started == started {
+			next := &presence.Activity{Details: details, Group: snapshot.Label, SessionID: snapshot.ID, Project: name, Started: started,
+				Image: image, Badge: badge, BadgeText: badgeText}
+			if current != nil && *current == *next {
 				return nil
 			}
-			current = &presence.Activity{Details: details, Group: snapshot.Label, SessionID: snapshot.ID, Project: name, Started: started}
+			current = next
 		} else {
 			clock.gone(time.Now())
 			if current == nil {
