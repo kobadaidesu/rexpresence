@@ -80,3 +80,27 @@ func TestProjectMemory(t *testing.T) {
 		t.Fatalf("memory did not expire: %q", got)
 	}
 }
+
+func TestParseHerdrSnapshot(t *testing.T) {
+	out := []byte(`{"id":"x","result":{"type":"snapshot","snapshot":{
+		"focused_pane_id":"w1:p2",
+		"panes":[{"pane_id":"w1:p1","cwd":"/a"},{"pane_id":"w1:p2","cwd":"/home/me","foreground_cwd":"/home/me/src/app"}],
+		"agents":[{"agent":"codex","pane_id":"w1:p1"},{"agent":"claude","pane_id":"w1:p2"}]}}}`)
+	pane, ok := parseHerdrSnapshot(out)
+	if !ok || pane.ID != "w1:p2" || pane.Cwd != "/home/me/src/app" || pane.Agent != "claude" {
+		t.Fatalf("parseHerdrSnapshot = %+v, %v", pane, ok)
+	}
+	if _, ok := parseHerdrSnapshot([]byte(`{"result":{"snapshot":{"focused_pane_id":"gone","panes":[]}}}`)); ok {
+		t.Fatal("a missing focused pane was accepted")
+	}
+}
+
+func TestParseHerdrAgentPID(t *testing.T) {
+	out := []byte(`{"result":{"process_info":{"foreground_processes":[{"name":"python3.10","pid":7},{"name":"claude","pid":42}]}}}`)
+	if got := parseHerdrAgentPID(out, "claude"); got != 42 {
+		t.Fatalf("pid = %d, want 42", got)
+	}
+	if got := parseHerdrAgentPID(out, "codex"); got != 0 {
+		t.Fatalf("pid = %d, want 0", got)
+	}
+}

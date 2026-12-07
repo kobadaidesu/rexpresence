@@ -187,8 +187,15 @@ const AutoProject = "auto"
 // directory, the filesystem root, or an empty dir, so those share nothing.
 // With local false, dir is on another machine and Git is not consulted.
 func ProjectName(ctx context.Context, dir, home string, local bool) string {
+	name, _ := projectName(ctx, dir, home, local)
+	return name
+}
+
+// projectName is ProjectName that also reports whether the name came from a
+// Git repository rather than a plain directory.
+func projectName(ctx context.Context, dir, home string, local bool) (name string, git bool) {
 	if dir == "" {
-		return ""
+		return "", false
 	}
 	root := filepath.Clean(dir)
 	if local {
@@ -196,18 +203,18 @@ func ProjectName(ctx context.Context, dir, home string, local bool) string {
 		defer cancel()
 		if out, err := exec.CommandContext(ctx, "git", "-C", root, "rev-parse", "--show-toplevel").Output(); err == nil {
 			if top := strings.TrimSpace(string(out)); top != "" {
-				root = filepath.Clean(top)
+				root, git = filepath.Clean(top), true
 			}
 		}
 	}
 	if root == string(filepath.Separator) || (home != "" && root == filepath.Clean(home)) {
-		return ""
+		return "", false
 	}
-	name := filepath.Base(root)
+	name = filepath.Base(root)
 	if len(name) > 64 || strings.IndexFunc(name, unicode.IsControl) >= 0 {
-		return ""
+		return "", false
 	}
-	return name
+	return name, git
 }
 
 func focusedSession(ctx context.Context) string {
@@ -308,13 +315,30 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 		block = snapshot.focused()
 		if block != "" {
 			details, cwd, home, pid := c.process(ctx, server, snapshot.ID, block)
+			local := server == ""
+			key := block
+			if local && details == "herdr" {
+				// Herdr runs its panes under its own server, so ask it what its focused pane holds.
+				if pane, agentPID, ok := herdrFocus(ctx); ok {
+					cwd, pid, key = pane.Cwd, agentPID, block+"/"+pane.ID
+					if pane.Agent != "" {
+						agent := label(pane.Agent)
+						if agent == "Terminal" {
+							agent = pane.Agent
+						}
+						details = agent + " in herdr"
+					}
+				}
+			}
 			name := project
 			if project == AutoProject {
-				local := server == ""
-				name = ProjectName(ctx, cwd, home, local)
-				if name == "" && local && pid > 0 {
-					// Agents started outside a project still run their commands in one.
-					name = memory.recall(block, pid, commandProject(ctx, pid, home), time.Now())
+				var git bool
+				name, git = projectName(ctx, cwd, home, local)
+				if !git && local && pid > 0 {
+					// Programs started outside a repository, such as agents, may still run their commands in one.
+					if guess := memory.recall(key, pid, commandProject(ctx, pid, home), time.Now()); guess != "" {
+						name = guess
+					}
 				}
 			}
 			started := time.Now().Unix()

@@ -157,12 +157,19 @@ func commandProject(ctx context.Context, pid int, home string) string {
 	// lsof exits 1 when some processes are already gone; the rest still print.
 	out, _ = exec.CommandContext(ctx, "lsof", "-a", "-d", "cwd", "-p", strings.Join(pids, ","), "-Fpn").Output()
 	cwds := parseCwds(out)
+	// Prefer the youngest command in a Git repository; plain directories only
+	// count when no command is in a repository.
+	fallback := ""
 	for _, c := range candidates {
-		if name := ProjectName(ctx, cwds[c.pid], home, true); name != "" {
+		name, git := projectName(ctx, cwds[c.pid], home, true)
+		if git {
 			return name
 		}
+		if fallback == "" {
+			fallback = name
+		}
 	}
-	return ""
+	return fallback
 }
 
 // projectMemory keeps the project last seen in a block's commands, so the
