@@ -42,7 +42,7 @@ rexpresence install -project=auto -herdr-icon=logo
 | 動いているバイナリ | `~/.local/bin/rexpresence` |
 | 1つ前のバイナリ | `~/.local/bin/rexpresence.previous`（更新スクリプトが作る） |
 | 作者の配布版v0.7.2 | `~/.local/bin/rexpresence.v0.7.2-orig` |
-| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=logo`） |
+| ログイン時の自動起動 | `~/Library/LaunchAgents/com.rexpresence.agent.plist`（引数 `-project=auto -herdr-icon=badge`） |
 | Rexのパレットのメニュー | `~/.config/rex/init.lua` の `require("rexpresence")` と `~/.config/rex/rexpresence.lua` |
 | ロゴ | `https://raw.githubusercontent.com/kobadaidesu/rex-assets/main/rex-shell-icon.png`（`rexpresence card get logo`） |
 
