@@ -14,6 +14,18 @@
 
 あわせて、Claude Code、Codex、Gemini CLI、opencode、herdrの表示名を追加した（元は「Terminal」）。
 
+herdrのペインにいる間は、herdrのロゴ（`https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png`）も出す。起動オプション `-herdr-icon` で出し方を選ぶ。
+
+| 値 | 出し方 |
+|---|---|
+| `badge`（デフォルト） | Rexのロゴの右下に小さいバッジとして出す。マウスを乗せると「herdr」 |
+| `logo` | 大きい画像ごとherdrのロゴに差し替える |
+| `off` | 出さない |
+
+切り替えるときは `~/Library/LaunchAgents/com.rexpresence.agent.plist` の引数に `-herdr-icon=logo` などを足して、`launchctl bootout gui/$(id -u)/com.rexpresence.agent && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.rexpresence.agent.plist`。
+
+ペインやタブを切り替えても経過時間はリセットしない。表示が1分以上消えたとき（Rexを閉じたときなど）と、rexpresence自体が再起動したときだけ0からになる。
+
 コードは `internal/rex/agentproject.go`（推測）、`internal/rex/herdr.go`（herdrへの問い合わせ）、`internal/rex/rex.go`（組み込み）にある。
 
 ## このMacでの配置
