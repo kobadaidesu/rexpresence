@@ -69,5 +69,5 @@ scripts/update-fork.sh
 
 - `rexpresence status` で `Watcher: not running` なら `launchctl kickstart gui/$(id -u)/com.rexpresence.agent`。自動起動は失敗で終わったときだけ再起動し、正常終了では再起動しない。
 - 表示の中身は `rexpresence card preview line1` の `Top line` で確認できる。
-- 作者のv0.7.2の `tests/update_cli_test.go` は `HOME` を差し替えずに `update` を実行するので、テストを流すと本物の監視プロセスが止まっていた。このforkでは直してある（作者にはまだ報告していない）。
+- 作者のv0.7.2の `tests/update_cli_test.go` は `HOME` を差し替えずに `update` を実行するので、テストを流すと本物の監視プロセスが止まっていた。このforkでは直してある（作者にPRを送った: Luqueee/rexpresence#1）。
 - Discordで「?」アイコンの「Rex」だけが出るときは、rexpresenceが止まっていて、Discordが起動中のRexを自分で検出している。
