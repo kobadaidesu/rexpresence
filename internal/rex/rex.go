@@ -317,10 +317,11 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 			details, cwd, home, pid := c.process(ctx, server, snapshot.ID, block)
 			local := server == ""
 			key := block
+			herdrTab := ""
 			if local && details == "herdr" {
 				// Herdr runs its panes under its own server, so ask it what its focused pane holds.
 				if pane, agentPID, ok := herdrFocus(ctx); ok {
-					cwd, pid, key = pane.Cwd, agentPID, block+"/"+pane.ID
+					cwd, pid, key, herdrTab = pane.Cwd, agentPID, block+"/"+pane.ID, pane.Tab
 					if pane.Agent != "" {
 						agent := label(pane.Agent)
 						if agent == "Terminal" {
@@ -331,7 +332,10 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 				}
 			}
 			name := project
-			if project == AutoProject {
+			if project == AutoProject && herdrTab != "" {
+				// Inside Herdr, its tab names the work better than a directory does.
+				name = herdrTab
+			} else if project == AutoProject {
 				var git bool
 				name, git = projectName(ctx, cwd, home, local)
 				if !git && local && pid > 0 {

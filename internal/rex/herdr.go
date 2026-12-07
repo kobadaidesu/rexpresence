@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os/exec"
+	"strconv"
 	"time"
 )
 
@@ -13,6 +14,7 @@ type herdrPane struct {
 	ID    string
 	Cwd   string
 	Agent string // the agent Herdr detected in the pane, such as claude, or ""
+	Tab   string // the label of the pane's tab, or "" while it has Herdr's default number
 }
 
 // parseHerdrSnapshot finds the focused pane in `herdr api snapshot` output.
@@ -23,9 +25,15 @@ func parseHerdrSnapshot(out []byte) (herdrPane, bool) {
 				FocusedPane string `json:"focused_pane_id"`
 				Panes       []struct {
 					ID            string `json:"pane_id"`
+					Tab           string `json:"tab_id"`
 					Cwd           string `json:"cwd"`
 					ForegroundCwd string `json:"foreground_cwd"`
 				} `json:"panes"`
+				Tabs []struct {
+					ID     string `json:"tab_id"`
+					Label  string `json:"label"`
+					Number int    `json:"number"`
+				} `json:"tabs"`
 				Agents []struct {
 					Agent string `json:"agent"`
 					Pane  string `json:"pane_id"`
@@ -42,13 +50,22 @@ func parseHerdrSnapshot(out []byte) (herdrPane, bool) {
 	}
 	pane := herdrPane{ID: s.FocusedPane}
 	found := false
+	tab := ""
 	for _, p := range s.Panes {
 		if p.ID == s.FocusedPane {
 			pane.Cwd = p.ForegroundCwd
 			if pane.Cwd == "" {
 				pane.Cwd = p.Cwd
 			}
+			tab = p.Tab
 			found = true
+			break
+		}
+	}
+	for _, t := range s.Tabs {
+		// Herdr names a new tab after its number; that says nothing worth sharing.
+		if t.ID == tab && t.Label != "" && t.Label != strconv.Itoa(t.Number) {
+			pane.Tab = t.Label
 			break
 		}
 	}

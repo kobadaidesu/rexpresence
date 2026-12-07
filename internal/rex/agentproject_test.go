@@ -84,10 +84,11 @@ func TestProjectMemory(t *testing.T) {
 func TestParseHerdrSnapshot(t *testing.T) {
 	out := []byte(`{"id":"x","result":{"type":"snapshot","snapshot":{
 		"focused_pane_id":"w1:p2",
-		"panes":[{"pane_id":"w1:p1","cwd":"/a"},{"pane_id":"w1:p2","cwd":"/home/me","foreground_cwd":"/home/me/src/app"}],
+		"panes":[{"pane_id":"w1:p1","tab_id":"w1:t1","cwd":"/a"},{"pane_id":"w1:p2","tab_id":"w1:t2","cwd":"/home/me","foreground_cwd":"/home/me/src/app"}],
+		"tabs":[{"tab_id":"w1:t1","label":"1","number":1},{"tab_id":"w1:t2","label":"metheus","number":2}],
 		"agents":[{"agent":"codex","pane_id":"w1:p1"},{"agent":"claude","pane_id":"w1:p2"}]}}}`)
 	pane, ok := parseHerdrSnapshot(out)
-	if !ok || pane.ID != "w1:p2" || pane.Cwd != "/home/me/src/app" || pane.Agent != "claude" {
+	if !ok || pane.ID != "w1:p2" || pane.Cwd != "/home/me/src/app" || pane.Agent != "claude" || pane.Tab != "metheus" {
 		t.Fatalf("parseHerdrSnapshot = %+v, %v", pane, ok)
 	}
 	if _, ok := parseHerdrSnapshot([]byte(`{"result":{"snapshot":{"focused_pane_id":"gone","panes":[]}}}`)); ok {
@@ -102,5 +103,14 @@ func TestParseHerdrAgentPID(t *testing.T) {
 	}
 	if got := parseHerdrAgentPID(out, "codex"); got != 0 {
 		t.Fatalf("pid = %d, want 0", got)
+	}
+}
+
+func TestParseHerdrSnapshotSkipsNumberedTabs(t *testing.T) {
+	out := []byte(`{"result":{"snapshot":{"focused_pane_id":"w1:p1",
+		"panes":[{"pane_id":"w1:p1","tab_id":"w1:t1","cwd":"/a"}],
+		"tabs":[{"tab_id":"w1:t1","label":"3","number":3}]}}}`)
+	if pane, ok := parseHerdrSnapshot(out); !ok || pane.Tab != "" {
+		t.Fatalf("a default numbered tab was shared: %+v, %v", pane, ok)
 	}
 }
