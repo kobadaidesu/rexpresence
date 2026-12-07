@@ -283,6 +283,7 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 	}
 	var current *presence.Activity
 	var memory projectMemory
+	var clock presenceClock
 	queued := true
 	block := ""
 	refresh := func() error {
@@ -298,6 +299,7 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 		if followFocus && (id == "" || err != nil || snapshot.ID != id) {
 			reportSession("")
 			block = ""
+			clock.gone(time.Now())
 			if current != nil {
 				current = nil
 				queued = true
@@ -345,15 +347,14 @@ func Watch(ctx context.Context, server, session, project string, updates chan<- 
 					}
 				}
 			}
-			started := time.Now().Unix()
-			if current != nil && current.Details == details {
-				if current.SessionID == snapshot.ID && current.Group == snapshot.Label && current.Project == name {
-					return nil
-				}
-				started = current.Started
+			started := clock.shown(time.Now())
+			if current != nil && current.Details == details && current.SessionID == snapshot.ID &&
+				current.Group == snapshot.Label && current.Project == name && current.Started == started {
+				return nil
 			}
 			current = &presence.Activity{Details: details, Group: snapshot.Label, SessionID: snapshot.ID, Project: name, Started: started}
 		} else {
+			clock.gone(time.Now())
 			if current == nil {
 				return nil
 			}
